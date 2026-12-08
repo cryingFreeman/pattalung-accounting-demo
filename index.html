@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>ระบบบัญชีสมาคมร้านยา</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky sidebar of modules + working area; documents preview as A4 paper on a desk */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --surface-2: #f4f6fa;
+  --fg: #17213a;
+  --muted: #5a6680;
+  --line: #dbe0ea;
+  --navy: #1d3b8b;
+  --navy-soft: #e4eaf8;
+  --on-navy: #ffffff;
+  --green: #23824a;
+  --green-soft: #e1f2e7;
+  --warn: #9a6512;
+  --warn-soft: #fbefd9;
+  --bad: #b3322a;
+  --bad-soft: #fbe4e2;
+  --paper: #ffffff;
+  --ink: #1b1b1b;
+  --paper-line: #c9ced8;
+  --shadow: 0 1px 2px rgba(23,33,58,.06), 0 8px 24px rgba(23,33,58,.06);
+  --font: "IBM Plex Sans Thai", "Sarabun", "Leelawadee UI", "Tahoma", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1320; --surface: #161d2d; --surface-2: #1c2538; --fg: #e5e9f2; --muted: #98a2b8; --line: #2a3449;
+    --navy: #7d9cf5; --navy-soft: #1f2b4d; --on-navy: #0e1320; --green: #58c486; --green-soft: #173525;
+    --warn: #e5b05a; --warn-soft: #3a2c12; --bad: #f2867d; --bad-soft: #3d1c1a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1320; --surface: #161d2d; --surface-2: #1c2538; --fg: #e5e9f2; --muted: #98a2b8; --line: #2a3449;
+  --navy: #7d9cf5; --navy-soft: #1f2b4d; --on-navy: #0e1320; --green: #58c486; --green-soft: #173525;
+  --warn: #e5b05a; --warn-soft: #3a2c12; --bad: #f2867d; --bad-soft: #3d1c1a;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.55; }
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.3; }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.mono { font-family: var(--mono); font-size: .88em; }
+.muted { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+.demo-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
+  background: var(--navy); color: var(--on-navy); font-size: 13px;
+  padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.demo-bar .roles { display: flex; gap: 4px; align-items: center; }
+.demo-bar button { background: transparent; border: 1px solid currentColor; border-radius: 999px; padding: 2px 12px; cursor: pointer; opacity: .75; }
+.demo-bar button[aria-pressed="true"] { background: var(--on-navy); color: var(--navy); opacity: 1; border-color: var(--on-navy); }
+
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 24px; align-items: start;
+  padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  max-width: 1320px; margin: 0 auto; }
+.side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); display: flex; flex-direction: column; gap: 18px; }
+.brand { display: flex; gap: 10px; align-items: center; }
+.brand svg { flex: none; }
+.brand b { display: block; font-size: 14px; line-height: 1.3; }
+.brand span { font-size: 11.5px; color: var(--muted); letter-spacing: .02em; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 9px 12px; cursor: pointer; color: var(--muted); font-weight: 500; }
+.nav button:hover { background: var(--surface); color: var(--fg); }
+.nav button[aria-current="page"] { background: var(--surface); color: var(--navy); box-shadow: var(--shadow); }
+.nav svg { width: 18px; height: 18px; flex: none; }
+.user-card { border-top: 1px solid var(--line); padding-top: 14px; font-size: 13px; }
+
+main { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.head { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; }
+.head h1 { font-size: 24px; font-weight: 600; }
+.head p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-weight: 500; font-size: 14px; white-space: nowrap; }
+.btn:hover { border-color: var(--navy); }
+.btn.primary { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
+.btn.good { background: var(--green); border-color: var(--green); color: var(--on-navy); }
+.btn.danger { color: var(--bad); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { color: var(--fg); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+.panel h2 { font-size: 16px; font-weight: 600; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.grid { display: grid; gap: 16px; }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g2 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.g2e { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.kpi { display: flex; flex-direction: column; gap: 4px; }
+.kpi .label { font-size: 13px; color: var(--muted); }
+.kpi .value { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.kpi .sub { font-size: 12.5px; color: var(--muted); }
+.kpi.alert { border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.kpi.alert .value { color: var(--bad); }
+
+.tbl-wrap { overflow-x: auto; margin: 0 -4px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12.5px; letter-spacing: .02em; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: var(--surface-2); }
+tfoot td { font-weight: 600; border-top: 1px solid var(--line); border-bottom: 0; }
+
+.chip { display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; white-space: nowrap; background: var(--surface-2); color: var(--muted); }
+.chip.good { background: var(--green-soft); color: var(--green); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.navy { background: var(--navy-soft); color: var(--navy); }
+.chip.strike { text-decoration: line-through; }
+
+.tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; cursor: pointer; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--navy); }
+.tabs .count { font-size: 11.5px; background: var(--surface-2); border-radius: 999px; padding: 0 7px; margin-left: 4px; }
+
+.search { width: 100%; max-width: 320px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 13px; color: var(--muted); font-weight: 500; }
+.field input, .field select, .field textarea, .cell-input { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0; }
+.cell-input { padding: 6px 8px; }
+.cell-input.num { text-align: right; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy-soft); color: var(--navy); font-weight: 500; }
+.err { color: var(--bad); font-size: 14px; }
+.totals { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; font-size: 14px; }
+.totals .grand { font-size: 18px; font-weight: 600; }
+.baht { background: var(--surface-2); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+
+.list-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; align-items: center; }
+.list-row:last-child { border-bottom: 0; }
+.list-row:hover .t { color: var(--navy); }
+.list-row .t { font-weight: 500; }
+.list-row .s { font-size: 12.5px; color: var(--muted); }
+
+.quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.chart text { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.chart .grid-line { stroke: var(--line); }
+.chart .inc { fill: var(--navy); }
+.chart .exp { fill: var(--green); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.card-btn { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 16px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.card-btn:hover { border-color: var(--navy); }
+.card-btn b { font-weight: 600; }
+.card-btn span { font-size: 13px; color: var(--muted); }
+
+.note { background: var(--navy-soft); color: var(--fg); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; }
+.inline-confirm { border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--line)); background: var(--bad-soft); border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.inline-confirm input { flex: 1 1 220px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 10px; }
+.dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 14px; }
+.dl dt { color: var(--muted); }
+.dl dd { margin: 0; min-width: 0; }
+
+/* A4 paper */
+.desk { background: var(--surface-2); border-radius: 12px; padding: 24px; overflow-x: auto; }
+.paper { background: var(--paper); color: var(--ink); width: 794px; min-height: 1060px; margin: 0 auto; padding: 48px 52px; box-shadow: 0 2px 12px rgba(0,0,0,.18); position: relative; font-size: 13.5px; line-height: 1.5; }
+.paper * { color: inherit; }
+.p-head { display: flex; justify-content: space-between; gap: 20px; border-bottom: 2px solid #1d3b8b; padding-bottom: 14px; }
+.p-org { display: flex; gap: 14px; }
+.p-org b { font-size: 16px; display: block; }
+.p-org .en { font-size: 12px; letter-spacing: .04em; }
+.p-org small { display: block; font-size: 12px; color: #444; }
+.p-title { text-align: right; }
+.p-title h3 { font-size: 20px; color: #1d3b8b; }
+.p-title .en { font-size: 11.5px; letter-spacing: .12em; color: #555; }
+.p-meta { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin: 18px 0; }
+.p-box { border: 1px solid var(--paper-line); border-radius: 6px; padding: 10px 12px; }
+.p-box .cap { font-size: 11px; letter-spacing: .06em; color: #666; margin-bottom: 4px; }
+.p-kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+.p-kv span:nth-child(odd) { color: #666; }
+.paper table { font-size: 13px; }
+.paper th { color: #fff; background: #1d3b8b; font-size: 12px; border: 0; padding: 7px 10px; }
+.paper td { border-bottom: 1px solid #e3e6ec; padding: 8px 10px; }
+.p-sum { display: grid; grid-template-columns: 1fr 260px; gap: 16px; margin-top: 14px; align-items: start; }
+.p-sum .rows { display: grid; grid-template-columns: 1fr auto; border: 1px solid var(--paper-line); border-radius: 6px; overflow: hidden; }
+.p-sum .rows span { padding: 6px 10px; border-bottom: 1px solid #e3e6ec; }
+.p-sum .rows .gt { background: #1d3b8b; color: #fff; font-weight: 600; border-bottom: 0; }
+.p-words { border: 1px solid var(--paper-line); border-radius: 6px; padding: 8px 12px; }
+.p-pay { margin-top: 16px; display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; }
+.box-tick { display: inline-block; width: 12px; height: 12px; border: 1px solid #333; margin-right: 6px; vertical-align: -1px; text-align: center; line-height: 10px; font-size: 11px; }
+.p-remark { margin-top: 14px; font-size: 12px; color: #444; }
+.p-sign { display: grid; gap: 24px; margin-top: 56px; text-align: center; font-size: 12.5px; }
+.p-sign div { border-top: 1px dotted #555; padding-top: 6px; }
+.p-sign small { display: block; color: #666; }
+.void { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.void span { transform: rotate(-24deg); font-size: 120px; font-weight: 700; color: rgba(179,50,42,.18); border: 10px solid rgba(179,50,42,.18); padding: 0 40px; border-radius: 16px; }
+
+.toast { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: min(380px, calc(100vw - 32px)); box-shadow: var(--shadow); z-index: 10; }
+
+@media (max-width: 1100px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 12px 40px; }
+  .side { position: static; gap: 12px; }
+  .nav { flex-direction: row; overflow-x: auto; gap: 4px; padding-bottom: 4px; }
+  .nav button { width: auto; white-space: nowrap; padding: 7px 12px; }
+  .user-card { display: none; }
+  .g2e, .g3 { grid-template-columns: minmax(0, 1fr); }
+  .desk { padding: 12px; }
+  .tbl-wrap table { min-width: 680px; }
+}
+@media (max-width: 520px) { .g4 { grid-template-columns: minmax(0, 1fr); } .head h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: rise .2s ease-out; } @keyframes rise { from { transform: translateY(8px); opacity: 0; } } }
+</style>
+
+<div class="demo-bar">
+  <span><b>เดโม่ต้นแบบ</b> · ข้อมูลทั้งหมดเป็นข้อมูลตัวอย่าง กดได้ทุกเมนู รีเฟรชแล้วข้อมูลกลับค่าเริ่มต้น</span>
+  <span class="roles">ดูในบทบาท:
+    <button type="button" data-act="role" data-v="admin" id="r-admin">ผู้บริหาร</button>
+    <button type="button" data-act="role" data-v="acc" id="r-acc">บัญชี</button>
+  </span>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff" stroke="#1d3b8b" stroke-width="3"/><path d="M16 9h8v7h7v8h-7v7h-8v-7H9v-8h7z" fill="#23824a"/></svg>
+      <div><b>สมาคมผู้ประกอบการร้านยารวมใจภาคใต้</b><span>ระบบบัญชีและเอกสาร</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="user-card" id="user-card"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const TODAY = '2569-12-08';
+const ORG = { th: 'สมาคมผู้ประกอบการร้านยารวมใจภาคใต้', en: 'THE SOUTHERN DRUG STORES ASSOCIATION', addr: '92/5 ถนนอภัยบริรักษ์ ต.คูหาสวรรค์ อ.เมือง จ.พัทลุง 93000', tax: '099-3-00041218-4', phone: '081-597-6910' };
+const TYPES = {
+  QT: { name: 'ใบเสนอราคา', en: 'QUOTATION' },
+  INV: { name: 'ใบแจ้งหนี้/ใบวางบิล', en: 'INVOICE' },
+  RC: { name: 'ใบเสร็จรับเงิน', en: 'RECEIPT' },
+  RV: { name: 'ใบสำคัญรับ', en: 'RECEIPT VOUCHER' },
+  PV: { name: 'ใบสำคัญจ่าย', en: 'PAYMENT VOUCHER' },
+  WT: { name: 'หนังสือรับรองหัก ณ ที่จ่าย', en: '50 ทวิ' }
+};
+const ITYPE = { rent: 'ค่าเช่า มาตรา 40(5)', hire: 'ค่าจ้างทำของ มาตรา 40(8)', service: 'ค่าบริการ มาตรา 40(8)', ad: 'ค่าโฆษณา มาตรา 40(8)', transport: 'ค่าขนส่ง มาตรา 40(8)' };
+const CAT_IN = ['ค่าสนับสนุนนิทรรศการ', 'ค่าสนับสนุนกิจกรรม', 'ดอกเบี้ยรับ', 'รายรับอื่น'];
+const CAT_OUT = ['ค่าสถานที่จัดงาน', 'ค่าพิมพ์และเอกสาร', 'ค่าสาธารณูปโภค', 'ค่าเดินทาง', 'ค่าธรรมเนียมธนาคาร', 'ค่าทำบัญชีและสอบบัญชี', 'รายจ่ายอื่น'];
+const PAY = { transfer: 'โอนเงิน', cash: 'เงินสด', cheque: 'เช็ค' };
+const USERS = { admin: { name: 'คุณวิภาวรรณ', role: 'ผู้บริหาร' }, acc: { name: 'คุณจันทร์เพ็ญ', role: 'บัญชี' } };
+const OPEN = { cash: 3200, bank: 1652480.12 };
+
+const companies = [
+  { id: 'c1', name: 'บริษัท ฟาร์มาเฮลท์ จำกัด', tax: '0105556012345', branch: 'สำนักงานใหญ่', addr: '88/9 ถนนพระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพฯ 10310', contacts: [['คุณสุภาพร มณีรัตน์', 'ผู้จัดการฝ่ายการตลาด', '02-111-2233']] },
+  { id: 'c2', name: 'บริษัท เมดิไลน์ ไทย จำกัด', tax: '0105560045678', branch: 'สำนักงานใหญ่', addr: '45 ถนนสุขุมวิท แขวงคลองเตย เขตคลองเตย กรุงเทพฯ 10110', contacts: [['คุณธนากร ศรีสุข', 'Brand Manager', '081-234-5678']] },
+  { id: 'c3', name: 'บริษัท สยามเภสัช จำกัด', tax: '0105548091234', branch: 'สำนักงานใหญ่', addr: '120 ถนนวิภาวดีรังสิต แขวงจตุจักร เขตจตุจักร กรุงเทพฯ 10900', contacts: [['คุณอรุณี แก้วมณี', 'ฝ่ายกิจกรรมลูกค้า', '02-555-0101'], ['คุณปกรณ์ ทองดี', 'ฝ่ายบัญชี', '02-555-0109']] },
+  { id: 'c4', name: 'บริษัท โอสถใต้ จำกัด', tax: '0905552003456', branch: 'สาขา 00001', addr: '19 ถนนเพชรเกษม ต.หาดใหญ่ อ.หาดใหญ่ จ.สงขลา 90110', contacts: [['คุณสมพงษ์ หนูแก้ว', 'ผู้จัดการสาขา', '074-221-345']] },
+  { id: 'c5', name: 'บริษัท ไบโอแคร์ ฟาร์มา จำกัด', tax: '0105561078901', branch: 'สำนักงานใหญ่', addr: '9/9 ถนนรัชดาภิเษก แขวงดินแดง เขตดินแดง กรุงเทพฯ 10400', contacts: [['คุณกมลชนก วงศ์ใหญ่', 'Key Account', '089-777-1212']] },
+  { id: 'c6', name: 'ห้างหุ้นส่วนจำกัด พัทลุงการพิมพ์', tax: '0933550001122', branch: 'สำนักงานใหญ่', addr: '31 ถนนราเมศวร์ ต.คูหาสวรรค์ อ.เมือง จ.พัทลุง 93000', contacts: [['คุณวีระ ชูช่วย', 'เจ้าของกิจการ', '075-612-233']] },
+  { id: 'c7', name: 'บริษัท ลากูน่า แกรนด์ โฮเทล จำกัด', tax: '0905549004567', branch: 'สำนักงานใหญ่', addr: '7 ถนนนิพัทธ์อุทิศ 3 ต.หาดใหญ่ อ.หาดใหญ่ จ.สงขลา 90110', contacts: [['คุณนภัสสร เพชรรัตน์', 'Sales Manager', '074-300-888']] },
+  { id: 'c8', name: 'บริษัท เวลเนส ดรัก จำกัด', tax: '0105563087654', branch: 'สำนักงานใหญ่', addr: '288/20 ถนนประเสริฐมนูกิจ แขวงนวมินทร์ เขตบึงกุ่ม กรุงเทพฯ 10230', contacts: [['คุณพิมพ์ชนก ศรีวงศ์', 'ฝ่ายการตลาด', '086-444-9090']] }
+];
+const BOOTH = 'ค่าสนับสนุนนิทรรศการ งานประชุมวิชาการร้านยาภาคใต้ ประจำปี 2569 (บูธมาตรฐาน)';
+const docs = [
+  { id: 'd1', type: 'QT', no: 'QT2569-0012', date: '2569-10-28', cid: 'c5', items: [{ d: BOOTH, q: 1, p: 10000 }], wht: 3, status: 'approved', ref: 'INV2569-0044' },
+  { id: 'd2', type: 'QT', no: 'QT2569-0015', date: '2569-12-03', cid: 'c3', items: [{ d: 'ค่าสนับสนุนนิทรรศการ งานประชุมวิชาการต้นปี 2570 (บูธพรีเมียม)', q: 1, p: 30000 }], wht: 3, status: 'pending' },
+  { id: 'd3', type: 'INV', no: 'INV2569-0041', date: '2569-11-03', due: '2569-12-03', cid: 'c1', items: [{ d: BOOTH, q: 1, p: 25000 }], wht: 3, status: 'paid', ref: 'RC2569-0118' },
+  { id: 'd4', type: 'INV', no: 'INV2569-0042', date: '2569-11-05', due: '2569-12-05', cid: 'c2', items: [{ d: BOOTH, q: 1, p: 15000 }], wht: 3, status: 'paid', ref: 'RC2569-0119' },
+  { id: 'd5', type: 'INV', no: 'INV2569-0043', date: '2569-11-10', due: '2569-12-10', cid: 'c3', items: [{ d: BOOTH, q: 1, p: 20000 }, { d: 'ป้ายโฆษณาภายในงาน ขนาด 2 x 3 เมตร', q: 1, p: 5000 }], wht: 3, status: 'unpaid' },
+  { id: 'd6', type: 'INV', no: 'INV2569-0044', date: '2569-11-12', due: '2569-11-27', cid: 'c5', items: [{ d: BOOTH, q: 1, p: 10000 }], wht: 3, status: 'unpaid', ref: 'QT2569-0012' },
+  { id: 'd7', type: 'INV', no: 'INV2569-0045', date: '2569-11-20', due: '2569-12-20', cid: 'c8', items: [{ d: 'ค่าสนับสนุนนิทรรศการ งานประชุมวิชาการร้านยาภาคใต้ ประจำปี 2569 (โต๊ะแสดงสินค้า)', q: 1, p: 5500 }], wht: 3, status: 'unpaid' },
+  { id: 'd8', type: 'INV', no: 'INV2569-0046', date: '2569-12-02', due: '2570-01-01', cid: 'c4', items: [{ d: 'ค่าสนับสนุนกิจกรรมอบรมเภสัชกร ไตรมาส 1/2570', q: 1, p: 20000 }], wht: 3, status: 'unpaid' },
+  { id: 'd9', type: 'RC', no: 'RC2569-0118', date: '2569-11-15', cid: 'c1', items: [{ d: BOOTH, q: 1, p: 25000 }], wht: 3, pay: 'transfer', cat: 'ค่าสนับสนุนนิทรรศการ', status: 'issued', ref: 'INV2569-0041', cert: true },
+  { id: 'd10', type: 'RC', no: 'RC2569-0119', date: '2569-11-18', cid: 'c2', items: [{ d: BOOTH, q: 1, p: 15000 }], wht: 3, pay: 'transfer', cat: 'ค่าสนับสนุนนิทรรศการ', status: 'issued', ref: 'INV2569-0042', cert: false },
+  { id: 'd11', type: 'RC', no: 'RC2569-0120', date: '2569-11-25', cid: 'c4', items: [{ d: 'ค่าสนับสนุนกิจกรรมอบรมเภสัชกรประจำเดือน พ.ย. 2569', q: 1, p: 5000 }], wht: 0, pay: 'cash', cat: 'ค่าสนับสนุนกิจกรรม', status: 'issued' },
+  { id: 'd12', type: 'RC', no: 'RC2569-0121', date: '2569-12-01', cid: 'c8', items: [{ d: 'ค่าสนับสนุนการจัดพิมพ์คู่มือร้านยาคุณภาพ', q: 1, p: 8000 }], wht: 3, pay: 'cheque', cat: 'ค่าสนับสนุนกิจกรรม', status: 'issued', cert: false },
+  { id: 'd13', type: 'RV', no: 'RV2569-0007', date: '2569-12-01', party: 'ธนาคารธนชาต สาขาพัทลุง', items: [{ d: 'ดอกเบี้ยเงินฝากออมทรัพย์ งวด มิ.ย.–พ.ย. 2569', q: 1, p: 1612.45 }], wht: 0, pay: 'transfer', cat: 'ดอกเบี้ยรับ', status: 'issued' },
+  { id: 'd14', type: 'PV', no: 'PV2569-0031', date: '2569-11-28', cid: 'c7', items: [{ d: 'ค่าเช่าห้องประชุมและพื้นที่นิทรรศการ งานประชุมวิชาการ 2569', q: 1, p: 85000 }], wht: 5, itype: 'rent', pay: 'transfer', cat: 'ค่าสถานที่จัดงาน', status: 'issued', ref: 'WT2569-0009' },
+  { id: 'd15', type: 'PV', no: 'PV2569-0032', date: '2569-12-02', cid: 'c6', items: [{ d: 'ค่าจ้างพิมพ์เอกสารประกอบการประชุม', q: 500, p: 24 }], wht: 3, itype: 'hire', pay: 'transfer', cat: 'ค่าพิมพ์และเอกสาร', status: 'issued', ref: 'WT2569-0010' },
+  { id: 'd16', type: 'PV', no: 'PV2569-0033', date: '2569-12-05', party: 'การไฟฟ้าส่วนภูมิภาค จ.พัทลุง', items: [{ d: 'ค่าไฟฟ้าสำนักงาน เดือน พ.ย. 2569', q: 1, p: 2340 }], wht: 0, pay: 'cash', cat: 'ค่าสาธารณูปโภค', status: 'issued' },
+  { id: 'd17', type: 'WT', no: 'WT2569-0009', date: '2569-11-28', cid: 'c7', items: [{ d: 'ค่าเช่าห้องประชุมและพื้นที่นิทรรศการ งานประชุมวิชาการ 2569', q: 1, p: 85000 }], wht: 5, itype: 'rent', status: 'issued', ref: 'PV2569-0031' },
+  { id: 'd18', type: 'WT', no: 'WT2569-0010', date: '2569-12-02', cid: 'c6', items: [{ d: 'ค่าจ้างพิมพ์เอกสารประกอบการประชุม', q: 500, p: 24 }], wht: 3, itype: 'hire', status: 'issued', ref: 'PV2569-0032' }
+];
+const manual = [{ id: 'm1', date: '2569-12-01', desc: 'ค่าธรรมเนียมโอนเงินระหว่างธนาคาร', cat: 'ค่าธรรมเนียมธนาคาร', acc: 'bank', in: 0, out: 20 }];
+const counters = { QT: 16, INV: 47, RC: 122, RV: 8, PV: 34, WT: 11 };
+const audit = [
+  { t: '2569-12-05 14:20', u: 'acc', act: 'สร้าง', target: 'PV2569-0033' },
+  { t: '2569-12-03 10:05', u: 'acc', act: 'สร้าง', target: 'QT2569-0015' },
+  { t: '2569-12-02 16:41', u: 'acc', act: 'ออก 50 ทวิ', target: 'WT2569-0010' },
+  { t: '2569-12-02 11:12', u: 'admin', act: 'แก้ไขกำหนดชำระ', target: 'INV2569-0046' },
+  { t: '2569-12-01 09:30', u: 'acc', act: 'สร้าง', target: 'RC2569-0121' }
+];
+const HIST = { inc: [0, 45000, 120000, 85000, 30000, 25000, 60000, 410000, 262000, 95000], exp: [18000, 22000, 35000, 41000, 15000, 19000, 28000, 231000, 308000, 47000] };
+const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+const S = { view: 'dash', role: 'admin', docTab: 'INV', docId: null, form: null, cancelAsk: false, q: '', cq: '', companyId: null, ledger: 'all', entry: null, whtTab: 'in', report: null, setTab: 'org' };
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const r2 = n => Math.round(n * 100) / 100;
+const fm = n => Number(n).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fd = s => { if (!s) return '–'; const [y, m, d] = s.split('-'); return `${+d} ${MONTHS[+m - 1]} ${y}`; };
+const fdFull = s => { const [y, m, d] = s.split('-'); return `${+d} ${MONTHS_FULL[+m - 1]} ${y}`; };
+const comp = id => companies.find(c => c.id === id);
+const party = d => d.cid ? comp(d.cid).name : d.party;
+const total = d => r2(d.items.reduce((a, i) => a + (+i.q || 0) * (+i.p || 0), 0));
+const whtAmt = d => r2(total(d) * (+d.wht || 0) / 100);
+const net = d => r2(total(d) - whtAmt(d));
+const byNo = no => docs.find(d => d.no === no);
+const nextNo = t => `${t}2569-${String(counters[t]++).padStart(4, '0')}`;
+const isOverdue = d => d.type === 'INV' && d.status === 'unpaid' && d.due < TODAY;
+const pnd = d => (d.cid && /^(บริษัท|ห้าง)/.test(comp(d.cid).name)) ? 'ภ.ง.ด.53' : 'ภ.ง.ด.3';
+const beToIso = s => { const [y, m, d] = s.split('-'); return `${+y - 543}-${m}-${d}`; };
+const isoToBe = s => { const [y, m, d] = s.split('-'); return `${+y + 543}-${m}-${d}`; };
+const addDays = (be, n) => { const t = new Date(beToIso(be) + 'T00:00:00'); t.setDate(t.getDate() + n); return isoToBe(t.toISOString().slice(0, 10)); };
+const daysBetween = (a, b) => Math.round((new Date(beToIso(b)) - new Date(beToIso(a))) / 864e5);
+const beSlash = s => { const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
+const parseSlash = (v, fallback) => { const m = v.trim().match(/^(\d{1,2})\/(\d{1,2})\/(25\d\d)$/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : fallback; };
+const now = () => `${TODAY} ${new Date().toTimeString().slice(0, 5)}`;
+const log = (act, target) => audit.unshift({ t: now(), u: S.role, act, target });
+
+const DIG = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+const POS = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน'];
+function readNum(n, hasHigher) {
+  if (n >= 1e6) return readNum(Math.floor(n / 1e6), false) + 'ล้าน' + readNum(n % 1e6, true);
+  let s = ''; const str = String(n), len = str.length;
+  if (n === 0) return '';
+  for (let i = 0; i < len; i++) {
+    const d = +str[i], p = len - i - 1;
+    if (!d) continue;
+    if (p === 1 && d === 1) s += 'สิบ';
+    else if (p === 1 && d === 2) s += 'ยี่สิบ';
+    else if (p === 0 && d === 1 && (len > 1 || hasHigher)) s += 'เอ็ด';
+    else s += DIG[d] + POS[p];
+  }
+  return s;
+}
+function bahtText(n) {
+  const [b, st] = r2(n).toFixed(2).split('.');
+  const baht = readNum(parseInt(b, 10), false);
+  return (baht || 'ศูนย์') + 'บาท' + (+st ? readNum(+st, false) + 'สตางค์' : 'ถ้วน');
+}
+
+function statusChip(d) {
+  if (d.status === 'cancelled') return '<span class="chip strike">ยกเลิก</span>';
+  if (isOverdue(d)) return '<span class="chip bad">เกินกำหนด</span>';
+  return { pending: '<span class="chip warn">รอตอบรับ</span>', approved: '<span class="chip good">อนุมัติแล้ว</span>', unpaid: '<span class="chip warn">ค้างชำระ</span>', paid: '<span class="chip good">ชำระแล้ว</span>', issued: '<span class="chip navy">ออกแล้ว</span>' }[d.status] || '';
+}
+
+function ledger() {
+  const rows = [];
+  docs.filter(d => d.status !== 'cancelled').forEach(d => {
+    const acc = d.pay === 'cash' ? 'cash' : 'bank';
+    if (d.type === 'RC' || d.type === 'RV') rows.push({ date: d.date, no: d.no, docId: d.id, desc: `${party(d)}`, cat: d.cat, acc, in: net(d), out: 0 });
+    if (d.type === 'PV') rows.push({ date: d.date, no: d.no, docId: d.id, desc: `${party(d)}`, cat: d.cat, acc, in: 0, out: net(d) });
+  });
+  manual.forEach(m => rows.push({ ...m, no: '—' }));
+  return rows.sort((a, b) => b.date.localeCompare(a.date) || b.no.localeCompare(a.no));
+}
+function balances() {
+  const b = { ...OPEN };
+  ledger().forEach(r => { b[r.acc] = r2(b[r.acc] + r.in - r.out); });
+  return b;
+}
+function monthSum(ym) {
+  const rows = ledger().filter(r => r.date.startsWith(ym));
+  return { inc: r2(rows.reduce((a, r) => a + r.in, 0)), exp: r2(rows.reduce((a, r) => a + r.out, 0)) };
+}
+
+// ---------- icons ----------
+const I = {
+  dash: '<path d="M3 13h7V3H3zM14 21h7V11h-7zM3 21h7v-5H3zM14 7h7V3h-7z"/>',
+  docs: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
+  ledger: '<path d="M3 6h18M3 12h18M3 18h18"/><path d="M7 3v18"/>',
+  companies: '<path d="M3 21V7l7-4v18M10 21h11V10l-11-3"/><path d="M14 14h3M14 17h3"/>',
+  wht: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  reports: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
+};
+const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const NAV = [['dash', 'ภาพรวม'], ['docs', 'เอกสาร'], ['ledger', 'รายรับ–รายจ่าย'], ['companies', 'ทะเบียนบริษัท'], ['wht', 'ภาษีหัก ณ ที่จ่าย'], ['reports', 'รายงาน'], ['settings', 'ตั้งค่า']];
+
+// ---------- views ----------
+function viewDash() {
+  const m = monthSum('2569-12'), b = balances();
+  const unpaid = docs.filter(d => d.type === 'INV' && d.status === 'unpaid');
+  const overdue = unpaid.filter(isOverdue);
+  const rcYear = docs.filter(d => d.type === 'RC' && d.status !== 'cancelled');
+  const rcMonth = rcYear.filter(d => d.date.startsWith('2569-12')).length;
+  const recent = [...docs].sort((a, c) => c.date.localeCompare(a.date) || c.no.localeCompare(a.no)).slice(0, 6);
+  return `
+  <div class="head"><div><h1>ภาพรวม</h1><p>วันอังคารที่ ${fdFull(TODAY)}</p></div>
+    <div class="quick">
+      <button class="btn primary" data-act="newDoc" data-v="INV">+ ใบแจ้งหนี้</button>
+      <button class="btn" data-act="newDoc" data-v="RC">+ ใบเสร็จรับเงิน</button>
+      <button class="btn" data-act="newDoc" data-v="PV">+ ใบสำคัญจ่าย</button>
+    </div></div>
+  <div class="grid g4">
+    <div class="panel kpi"><span class="label">รายรับเดือนนี้ (ธ.ค.)</span><span class="value">${fm(m.inc)}</span><span class="sub">ปีนี้ ${fm(yearInc())} บาท</span></div>
+    <div class="panel kpi"><span class="label">รายจ่ายเดือนนี้ (ธ.ค.)</span><span class="value">${fm(m.exp)}</span><span class="sub">ปีนี้ ${fm(yearExp())} บาท</span></div>
+    <div class="panel kpi"><span class="label">ยอดเงินคงเหลือ</span><span class="value">${fm(b.cash + b.bank)}</span><span class="sub">ธนชาต ${fm(b.bank)} · เงินสด ${fm(b.cash)}</span></div>
+    <div class="panel kpi ${overdue.length ? 'alert' : ''}"><span class="label">ค้างชำระ ${unpaid.length} ใบ</span><span class="value">${fm(unpaid.reduce((a, d) => a + net(d), 0))}</span><span class="sub">${overdue.length ? `เกินกำหนด ${overdue.length} ใบ` : 'ไม่มีรายการเกินกำหนด'} · ใบเสร็จปีนี้ ${117 + rcYear.length} ใบ (เดือนนี้ ${rcMonth})</span></div>
+  </div>
+  <div class="grid g2">
+    <section class="panel"><div class="panel-head"><h2>รายรับ–รายจ่าย ปี 2569</h2>
+      <div class="legend"><span><i style="background:var(--navy)"></i>รายรับ</span><span><i style="background:var(--green)"></i>รายจ่าย</span></div></div>
+      ${chart()}</section>
+    <section class="panel"><div class="panel-head"><h2>ใบแจ้งหนี้ค้างชำระ</h2><button class="btn ghost" data-act="report" data-v="ar">ดูรายงานลูกหนี้</button></div>
+      ${unpaid.sort((a, c) => a.due.localeCompare(c.due)).map(d => `
+        <div class="list-row" data-act="openDoc" data-v="${d.id}"><div><div class="t">${esc(party(d))}</div><div class="s">${d.no} · ครบกำหนด ${fd(d.due)}</div></div>
+        <div style="text-align:right"><div class="num">${fm(net(d))}</div>${statusChip(d)}</div></div>`).join('')}
+    </section>
+  </div>
+  <section class="panel"><div class="panel-head"><h2>เอกสารล่าสุด</h2><button class="btn ghost" data-act="nav" data-v="docs">ดูเอกสารทั้งหมด</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>เลขที่</th><th>ประเภท</th><th>วันที่</th><th>บริษัท/ผู้รับ</th><th class="num">ยอดสุทธิ</th><th>สถานะ</th></tr></thead><tbody>
+    ${recent.map(d => `<tr class="click" data-act="openDoc" data-v="${d.id}"><td class="mono">${d.no}</td><td>${TYPES[d.type].name}</td><td>${fd(d.date)}</td><td>${esc(party(d))}</td><td class="num">${fm(net(d))}</td><td>${statusChip(d)}</td></tr>`).join('')}
+    </tbody></table></div></section>`;
+}
+const yearInc = () => r2(HIST.inc.reduce((a, b) => a + b, 0) + monthSum('2569-11').inc + monthSum('2569-12').inc);
+const yearExp = () => r2(HIST.exp.reduce((a, b) => a + b, 0) + monthSum('2569-11').exp + monthSum('2569-12').exp);
+
+function chart() {
+  const nov = monthSum('2569-11'), dec = monthSum('2569-12');
+  const inc = [...HIST.inc, nov.inc, dec.inc], exp = [...HIST.exp, nov.exp, dec.exp];
+  const max = Math.max(...inc, ...exp), step = Math.ceil(max / 3 / 50000) * 50000, top = step * 3;
+  const W = 640, H = 240, L = 52, B = 24, T = 10, cw = (W - L - 8) / 12, bw = cw * .32;
+  const y = v => T + (H - T - B) * (1 - v / top);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="กราฟรายรับรายจ่ายรายเดือน ปี 2569">`;
+  for (let i = 0; i <= 3; i++) { const v = step * i; s += `<line class="grid-line" x1="${L}" x2="${W - 4}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v ? v / 1000 + 'k' : '0'}</text>`; }
+  inc.forEach((v, i) => {
+    const x = L + cw * i + cw / 2;
+    s += `<rect class="inc" x="${x - bw - 1}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="2"><title>${MONTHS[i]} รายรับ ${fm(v)}</title></rect>`;
+    s += `<rect class="exp" x="${x + 1}" y="${y(exp[i])}" width="${bw}" height="${y(0) - y(exp[i])}" rx="2"><title>${MONTHS[i]} รายจ่าย ${fm(exp[i])}</title></rect>`;
+    s += `<text x="${x}" y="${H - 6}" text-anchor="middle">${MONTHS[i]}</text>`;
+  });
+  return s + '</svg>';
+}
+
+function viewDocs() {
+  if (S.form) return viewForm();
+  if (S.docId) return viewDoc(docs.find(d => d.id === S.docId));
+  const t = S.docTab;
+  return `
+  <div class="head"><div><h1>เอกสาร</h1><p>ออก ค้นหา และพิมพ์เอกสารรับ–จ่ายเงินของสมาคม</p></div>
+    <div class="actions">${t !== 'WT' ? `<button class="btn primary" data-act="newDoc" data-v="${t}">+ สร้าง${TYPES[t].name}</button>` : `<span class="note">50 ทวิ ออกจากใบสำคัญจ่ายที่มีการหักภาษี</span>`}</div></div>
+  <section class="panel">
+    <div class="tabs" role="tablist">${Object.keys(TYPES).map(k => `<button role="tab" aria-selected="${k === t}" data-act="docTab" data-v="${k}">${TYPES[k].name}<span class="count">${docs.filter(d => d.type === k).length}</span></button>`).join('')}</div>
+    <div style="margin:14px 0 6px"><input class="search" id="dsearch" type="search" placeholder="ค้นหาเลขที่ หรือชื่อบริษัท" value="${esc(S.q)}"></div>
+    <div class="tbl-wrap"><table><thead><tr><th>เลขที่</th><th>วันที่</th><th>บริษัท/ผู้รับ</th><th>รายการ</th><th class="num">ยอดรวม</th><th class="num">หัก ณ ที่จ่าย</th><th class="num">สุทธิ</th><th>สถานะ</th></tr></thead>
+    <tbody id="dlist">${docRows()}</tbody></table></div>
+  </section>`;
+}
+function docRows() {
+  const q = S.q.trim().toLowerCase();
+  const rows = docs.filter(d => d.type === S.docTab && (!q || d.no.toLowerCase().includes(q) || party(d).toLowerCase().includes(q)))
+    .sort((a, b) => b.no.localeCompare(a.no));
+  if (!rows.length) return `<tr><td colspan="8" class="muted">ไม่พบเอกสาร</td></tr>`;
+  return rows.map(d => `<tr class="click" data-act="openDoc" data-v="${d.id}"><td class="mono">${d.no}</td><td>${fd(d.date)}</td><td>${esc(party(d))}</td><td class="muted">${esc(d.items[0].d)}${d.items.length > 1 ? ` +${d.items.length - 1}` : ''}</td><td class="num">${fm(total(d))}</td><td class="num">${d.wht ? fm(whtAmt(d)) : '–'}</td><td class="num">${fm(net(d))}</td><td>${statusChip(d)}</td></tr>`).join('');
+}
+
+function viewDoc(d) {
+  const T = TYPES[d.type];
+  const acts = [];
+  if (d.status !== 'cancelled') {
+    if (d.type === 'QT' && d.status === 'pending') acts.push(`<button class="btn primary" data-act="qtToInv">แปลงเป็นใบแจ้งหนี้</button>`);
+    if (d.type === 'PV' && d.wht && !d.ref) acts.push(`<button class="btn primary" data-act="issueWT">ออก 50 ทวิ</button>`);
+  }
+  acts.push(`<button class="btn" data-act="toast" data-v="ระบบจริงจะดาวน์โหลดเป็นไฟล์ PDF ขนาด A4">ดาวน์โหลด PDF</button>`);
+  if (d.status !== 'cancelled' && !(d.type === 'INV' && d.status === 'paid')) acts.push(`<button class="btn danger" data-act="askCancel">ยกเลิกเอกสาร</button>`);
+  const payBox = d.type === 'INV' && d.status === 'unpaid' ? `
+    <section class="panel" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div><b>รับชำระแล้ว?</b> <span class="muted">เลือกวิธีรับเงิน ระบบจะออกใบเสร็จ บันทึกรายรับ และบันทึกภาษีที่ถูกหัก ${fm(whtAmt(d))} บาทให้อัตโนมัติ</span></div>
+      <div class="actions"><button class="btn good" data-act="pay" data-v="transfer">รับโอน</button><button class="btn" data-act="pay" data-v="cash">รับเงินสด</button><button class="btn" data-act="pay" data-v="cheque">รับเช็ค</button></div>
+    </section>` : '';
+  const refLink = d.ref && byNo(d.ref) ? `<span class="muted">อ้างอิง</span> <button class="btn ghost" style="padding:0 4px" data-act="openDoc" data-v="${byNo(d.ref).id}">${d.ref}</button>` : '';
+  return `
+  <div class="head"><div><button class="btn ghost" style="padding-left:0" data-act="backDocs">← ${T.name}ทั้งหมด</button>
+    <h1 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="mono" style="font-size:22px">${d.no}</span> ${statusChip(d)}</h1>
+    <p>${T.name} · ${esc(party(d))}${refLink ? ' · ' + refLink : ''}</p></div>
+    <div class="actions">${acts.join('')}</div></div>
+  ${S.cancelAsk ? `<div class="inline-confirm"><b>ยกเลิก ${d.no}?</b><input id="cancel-reason" type="text" placeholder="ระบุเหตุผล เช่น ออกชื่อบริษัทผิด"><button class="btn danger" data-act="confirmCancel">ยืนยันยกเลิก</button><button class="btn ghost" data-act="noCancel">ไม่ยกเลิก</button><span class="muted" style="flex-basis:100%;font-size:13px">เลขที่นี้จะไม่ถูกนำกลับมาใช้ใหม่ และเอกสารยังเก็บไว้พร้อมตรา "ยกเลิก"</span></div>` : ''}
+  ${d.status === 'cancelled' ? `<div class="note">ยกเลิกโดย ${USERS[d.cancelBy].name} · เหตุผล: ${esc(d.cancelReason)}</div>` : ''}
+  ${payBox}
+  <div class="desk">${d.type === 'WT' ? paperWT(d) : paper(d)}</div>`;
+}
+
+const LOGO_PAPER = '<svg width="60" height="60" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff" stroke="#1d3b8b" stroke-width="2.4"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#1d3b8b" stroke-width=".6"/><path d="M16.5 10h7v6.5H30v7h-6.5V30h-7v-6.5H10v-7h6.5z" fill="#23824a"/></svg>';
+function paper(d) {
+  const T = TYPES[d.type], c = d.cid ? comp(d.cid) : null;
+  const signs = { QT: ['ผู้เสนอราคา', 'ผู้อนุมัติ'], INV: ['ผู้จัดทำ', 'ผู้รับวางบิล', 'ผู้อนุมัติ'], RC: ['นายกสมาคม', 'เหรัญญิก', 'ผู้รับเงิน'], RV: ['ผู้รับเงิน', 'เหรัญญิก', 'ผู้อนุมัติ'], PV: ['ผู้จ่ายเงิน', 'ผู้รับเงิน', 'ผู้อนุมัติ'] }[d.type];
+  const partyLabel = { QT: 'ลูกค้า / CUSTOMER', INV: 'ลูกค้า / CUSTOMER', RC: 'ได้รับเงินจาก / RECEIVED FROM', RV: 'ได้รับเงินจาก / RECEIVED FROM', PV: 'จ่ายให้ / PAID TO' }[d.type];
+  const tick = k => `<span class="box-tick">${d.pay === k ? '✓' : ''}</span>`;
+  return `<div class="paper">
+    ${d.status === 'cancelled' ? '<div class="void"><span>ยกเลิก</span></div>' : ''}
+    <div class="p-head">
+      <div class="p-org">${LOGO_PAPER}<div><b>${ORG.th}</b><span class="en">${ORG.en}</span><small>${ORG.addr}</small><small>โทร ${ORG.phone} · เลขประจำตัวผู้เสียภาษี ${ORG.tax} (สำนักงานใหญ่)</small></div></div>
+      <div class="p-title"><h3>${T.name}</h3><div class="en">${T.en}</div></div>
+    </div>
+    <div class="p-meta">
+      <div class="p-box"><div class="cap">${partyLabel}</div>
+        <b>${esc(party(d))}</b>${c ? ` <span style="font-size:12px">(${c.branch})</span><div>${esc(c.addr)}</div><div>เลขประจำตัวผู้เสียภาษี ${c.tax}</div>` : ''}</div>
+      <div class="p-box p-kv"><span>เลขที่</span><b>${d.no}</b><span>วันที่</span><span>${fdFull(d.date)}</span>
+        ${d.type === 'INV' ? `<span>ครบกำหนด</span><span>${fdFull(d.due)}</span>` : ''}
+        ${d.type === 'QT' ? `<span>ยืนราคา</span><span>30 วัน</span>` : ''}
+        ${d.ref ? `<span>อ้างอิง</span><span>${d.ref}</span>` : ''}</div>
+    </div>
+    <table><thead><tr><th style="width:36px">#</th><th>รายการ / DESCRIPTION</th><th class="num" style="width:70px">จำนวน</th><th class="num" style="width:110px">ราคาต่อหน่วย</th><th class="num" style="width:120px">จำนวนเงิน</th></tr></thead>
+    <tbody>${d.items.map((it, i) => `<tr><td>${i + 1}</td><td>${esc(it.d)}</td><td class="num">${(+it.q).toLocaleString('th-TH')}</td><td class="num">${fm(it.p)}</td><td class="num">${fm(it.q * it.p)}</td></tr>`).join('')}
+    ${'<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>'.repeat(Math.max(0, 5 - d.items.length))}</tbody></table>
+    <div class="p-sum">
+      <div class="p-words"><div style="font-size:11px;color:#666">จำนวนเงินเป็นตัวอักษร / AMOUNT IN WORDS</div><b>(${bahtText(net(d))})</b></div>
+      <div class="rows"><span>รวมเงิน</span><span class="num">${fm(total(d))}</span>
+        ${d.wht ? `<span>หัก ณ ที่จ่าย ${d.wht}%</span><span class="num">${fm(whtAmt(d))}</span>` : ''}
+        <span class="gt">${d.wht ? 'ยอดสุทธิ' : 'รวมทั้งสิ้น'}</span><span class="gt num">${fm(net(d))}</span></div>
+    </div>
+    ${['RC', 'RV', 'PV'].includes(d.type) ? `<div class="p-pay"><b>ชำระโดย</b><span>${tick('cash')}เงินสด</span><span>${tick('cheque')}เช็ค ธนาคาร ............ เลขที่ ............</span><span>${tick('transfer')}โอนเข้าบัญชีธนาคารธนชาต</span></div>` : ''}
+    ${d.type === 'INV' ? `<div class="p-remark">1. กรณีชำระด้วยเช็ค กรุณาสั่งจ่ายเช็คขีดคร่อมในนาม "${ORG.th}" เท่านั้น<br>2. โอนเข้าบัญชีออมทรัพย์ ธนาคารธนชาต ชื่อบัญชี ${ORG.th}</div>` : ''}
+    ${d.type === 'RC' ? `<div class="p-remark">กรณีชำระเงินด้วยเช็ค ใบเสร็จรับเงินจะสมบูรณ์เมื่อสมาคมได้รับเงินตามเช็คเรียบร้อยแล้วเท่านั้น</div>` : ''}
+    <div class="p-sign" style="grid-template-columns:repeat(${signs.length},1fr)">${signs.map(s => `<div>${s}<small>วันที่ ........./........./.........</small></div>`).join('')}</div>
+  </div>`;
+}
+function paperWT(d) {
+  const c = comp(d.cid);
+  return `<div class="paper">
+    ${d.status === 'cancelled' ? '<div class="void"><span>ยกเลิก</span></div>' : ''}
+    <div style="text-align:center;margin-bottom:16px"><h3 style="font-size:18px">หนังสือรับรองการหักภาษี ณ ที่จ่าย</h3><div style="font-size:12.5px">ตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร</div><div style="font-size:12.5px;margin-top:4px">เล่มที่ 2569 เลขที่ ${d.no}</div></div>
+    <div class="p-box" style="margin-bottom:12px"><div class="cap">ผู้มีหน้าที่หักภาษี ณ ที่จ่าย</div><b>${ORG.th}</b><div>${ORG.addr}</div><div>เลขประจำตัวผู้เสียภาษี ${ORG.tax}</div></div>
+    <div class="p-box" style="margin-bottom:12px"><div class="cap">ผู้ถูกหักภาษี ณ ที่จ่าย</div><b>${esc(c.name)}</b> (${c.branch})<div>${esc(c.addr)}</div><div>เลขประจำตัวผู้เสียภาษี ${c.tax}</div></div>
+    <div style="margin-bottom:10px">ลำดับที่ในแบบ <span class="box-tick">${pnd(d) === 'ภ.ง.ด.3' ? '✓' : ''}</span>ภ.ง.ด.3 &nbsp; <span class="box-tick">${pnd(d) === 'ภ.ง.ด.53' ? '✓' : ''}</span>ภ.ง.ด.53</div>
+    <table><thead><tr><th>ประเภทเงินได้พึงประเมินที่จ่าย</th><th style="width:110px">วัน เดือน ปี ที่จ่าย</th><th class="num" style="width:130px">จำนวนเงินที่จ่าย</th><th class="num" style="width:130px">ภาษีที่หักและนำส่งไว้</th></tr></thead>
+    <tbody><tr><td>${ITYPE[d.itype]}<div style="font-size:12px;color:#555">${esc(d.items[0].d)} (อัตรา ${d.wht}%)</div></td><td>${fd(d.date)}</td><td class="num">${fm(total(d))}</td><td class="num">${fm(whtAmt(d))}</td></tr></tbody>
+    <tfoot><tr><td colspan="2">รวมเงินที่จ่ายและภาษีที่หักนำส่ง</td><td class="num">${fm(total(d))}</td><td class="num">${fm(whtAmt(d))}</td></tr></tfoot></table>
+    <div class="p-words" style="margin-top:12px">รวมเงินภาษีที่หักนำส่ง (ตัวอักษร) <b>${bahtText(whtAmt(d))}</b></div>
+    <div style="margin-top:14px">ผู้จ่ายเงิน <span class="box-tick">✓</span>หัก ณ ที่จ่าย &nbsp; <span class="box-tick"></span>ออกให้ตลอดไป &nbsp; <span class="box-tick"></span>ออกให้ครั้งเดียว</div>
+    <div style="margin-top:12px;font-size:12.5px">ขอรับรองว่าข้อความและตัวเลขดังกล่าวข้างต้นถูกต้องตรงกับความจริงทุกประการ</div>
+    <div class="p-sign" style="grid-template-columns:1fr 1fr;margin-top:64px"><div></div><div>ผู้มีหน้าที่หักภาษี ณ ที่จ่าย<small>วันที่ ${fdFull(d.date)}</small></div></div>
+  </div>`;
+}
+
+function viewForm() {
+  const f = S.form, T = TYPES[f.type];
+  const isOut = f.type === 'PV', hasPay = ['RC', 'RV', 'PV'].includes(f.type);
+  const cats = isOut ? CAT_OUT : CAT_IN;
+  return `
+  <div class="head"><div><button class="btn ghost" style="padding-left:0" data-act="cancelForm">← ยกเลิกและกลับ</button><h1>สร้าง${T.name}</h1><p>เลขที่เอกสารจะรันอัตโนมัติเมื่อบันทึก (ถัดไป ${f.type}2569-${String(counters[f.type]).padStart(4, '0')})</p></div>
+    <div class="actions"><button class="btn primary" data-act="saveDoc">บันทึกและดูเอกสาร</button></div></div>
+  <section class="panel grid" style="gap:16px">
+    <div class="grid g3">
+      <div class="field"><label for="f-cid">${isOut ? 'จ่ายให้ (บริษัท/ร้านค้า)' : 'บริษัท / ลูกค้า'}</label>
+        <select id="f-cid" data-f="cid"><option value="">— เลือกจากทะเบียนบริษัท —</option>${companies.map(c => `<option value="${c.id}" ${f.cid === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+      ${['RV', 'PV'].includes(f.type) ? `<div class="field"><label for="f-party">หรือพิมพ์ชื่อ (ไม่อยู่ในทะเบียน)</label><input id="f-party" data-f="party" value="${esc(f.party)}" placeholder="เช่น การไฟฟ้าส่วนภูมิภาค"></div>` : ''}
+      <div class="field"><label for="f-date">วันที่เอกสาร</label><input id="f-date" type="text" inputmode="numeric" data-f="date" value="${beSlash(f.date)}" placeholder="วว/ดด/ปปปป (พ.ศ.)"></div>
+      ${f.type === 'INV' ? `<div class="field"><label for="f-credit">เครดิต</label><select id="f-credit" data-f="credit">${[7, 15, 30, 45, 60].map(n => `<option value="${n}" ${+f.credit === n ? 'selected' : ''}>${n} วัน</option>`).join('')}</select></div>` : ''}
+      ${hasPay ? `<div class="field"><label for="f-cat">หมวด${isOut ? 'รายจ่าย' : 'รายรับ'}</label><select id="f-cat" data-f="cat">${cats.map(c => `<option ${f.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>` : ''}
+    </div>
+    ${hasPay ? `<div class="field"><label>${isOut ? 'จ่ายโดย' : 'รับชำระโดย'}</label><div class="seg">${Object.entries(PAY).map(([k, v]) => `<button type="button" aria-pressed="${f.pay === k}" data-act="fpay" data-v="${k}">${v}</button>`).join('')}</div></div>` : ''}
+    <div class="tbl-wrap"><table><thead><tr><th style="width:32px">#</th><th>รายการ</th><th class="num" style="width:90px">จำนวน</th><th class="num" style="width:140px">ราคาต่อหน่วย</th><th class="num" style="width:130px">จำนวนเงิน</th><th style="width:44px"></th></tr></thead>
+    <tbody>${f.items.map((it, i) => `<tr><td>${i + 1}</td>
+      <td><input class="cell-input" id="li-d-${i}" data-li="${i}" data-lk="d" value="${esc(it.d)}" placeholder="เช่น ค่าสนับสนุนนิทรรศการ งานประชุมวิชาการ (บูธมาตรฐาน)" aria-label="รายการ ${i + 1}"></td>
+      <td><input class="cell-input num" id="li-q-${i}" data-li="${i}" data-lk="q" type="number" min="0" value="${it.q}" aria-label="จำนวน ${i + 1}"></td>
+      <td><input class="cell-input num" id="li-p-${i}" data-li="${i}" data-lk="p" type="number" min="0" step="0.01" value="${it.p || ''}" placeholder="0.00" aria-label="ราคา ${i + 1}"></td>
+      <td class="num" id="la-${i}">${fm((+it.q || 0) * (+it.p || 0))}</td>
+      <td>${f.items.length > 1 ? `<button class="btn ghost" data-act="delLine" data-v="${i}" aria-label="ลบรายการ ${i + 1}">✕</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+    <div><button class="btn" data-act="addLine">+ เพิ่มรายการ</button></div>
+    <div class="grid g2e" style="align-items:start">
+      <div class="grid" style="gap:12px">
+        <div class="field"><label for="f-wht">ภาษีหัก ณ ที่จ่าย</label><select id="f-wht" data-f="wht">${[0, 1, 2, 3, 5].map(n => `<option value="${n}" ${+f.wht === n ? 'selected' : ''}>${n ? n + '%' : 'ไม่หัก'}</option>`).join('')}</select></div>
+        ${isOut ? `<div class="field"><label for="f-itype">ประเภทเงินได้ (สำหรับ 50 ทวิ)</label><select id="f-itype" data-f="itype">${Object.entries(ITYPE).map(([k, v]) => `<option value="${k}" ${f.itype === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>` : ''}
+        <p class="muted" style="margin:0;font-size:13px">${isOut ? 'ถ้ามีการหักภาษี กดออก 50 ทวิ ได้จากหน้าเอกสารหลังบันทึก' : 'ยอดที่ถูกหักจะเข้าทะเบียน 50 ทวิ ที่ได้รับ เพื่อใช้ตอนยื่นภาษีประจำปี'}</p>
+      </div>
+      <div class="grid" style="gap:10px"><div class="totals" id="ftot">${formTotals()}</div></div>
+    </div>
+    <div class="err" id="ferr" role="alert"></div>
+  </section>`;
+}
+function formTotals() {
+  const f = S.form, t = total(f), w = whtAmt(f), n = r2(t - w);
+  return `<span>รวมเงิน</span><span class="num">${fm(t)}</span>
+    <span>หัก ณ ที่จ่าย ${+f.wht ? f.wht + '%' : ''}</span><span class="num">${+f.wht ? '−' + fm(w) : '–'}</span>
+    <span class="grand">ยอดสุทธิ</span><span class="num grand">${fm(n)}</span>
+    <span class="baht" style="grid-column:1/-1">(${bahtText(n)})</span>`;
+}
+
+function viewLedger() {
+  const b = balances(), rows = ledger().filter(r => S.ledger === 'all' || (S.ledger === 'in' ? r.in : r.out));
+  const e = S.entry;
+  return `
+  <div class="head"><div><h1>รายรับ–รายจ่าย</h1><p>รายการจากใบเสร็จ ใบสำคัญรับ และใบสำคัญจ่ายลงอัตโนมัติ บันทึกรายการอื่นเองได้</p></div>
+    <div class="actions"><button class="btn primary" data-act="newEntry">+ บันทึกรายการ</button></div></div>
+  <div class="grid g3">
+    <div class="panel kpi"><span class="label">ธนาคารธนชาต ออมทรัพย์</span><span class="value">${fm(b.bank)}</span><span class="sub">ยกมา 1 พ.ย. 2569 ${fm(OPEN.bank)}</span></div>
+    <div class="panel kpi"><span class="label">เงินสด</span><span class="value">${fm(b.cash)}</span><span class="sub">ยกมา 1 พ.ย. 2569 ${fm(OPEN.cash)}</span></div>
+    <div class="panel kpi"><span class="label">รวมคงเหลือ</span><span class="value">${fm(b.cash + b.bank)}</span><span class="sub">ณ ${fd(TODAY)}</span></div>
+  </div>
+  ${e ? `<section class="panel grid" style="gap:14px"><h2>บันทึกรายการ</h2>
+    <div class="seg"><button type="button" aria-pressed="${e.kind === 'in'}" data-act="ekind" data-v="in">รายรับ</button><button type="button" aria-pressed="${e.kind === 'out'}" data-act="ekind" data-v="out">รายจ่าย</button></div>
+    <div class="grid g3">
+      <div class="field"><label for="e-date">วันที่</label><input id="e-date" type="text" inputmode="numeric" data-e="date" value="${beSlash(e.date)}" placeholder="วว/ดด/ปปปป (พ.ศ.)"></div>
+      <div class="field"><label for="e-cat">หมวด</label><select id="e-cat" data-e="cat">${(e.kind === 'in' ? CAT_IN : CAT_OUT).map(c => `<option ${e.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+      <div class="field"><label for="e-acc">บัญชี</label><select id="e-acc" data-e="acc"><option value="bank" ${e.acc === 'bank' ? 'selected' : ''}>ธนาคารธนชาต</option><option value="cash" ${e.acc === 'cash' ? 'selected' : ''}>เงินสด</option></select></div>
+      <div class="field" style="grid-column:span 2"><label for="e-desc">รายละเอียด</label><input id="e-desc" data-e="desc" value="${esc(e.desc)}" placeholder="เช่น ค่าธรรมเนียมธนาคาร"></div>
+      <div class="field"><label for="e-amt">จำนวนเงิน (บาท)</label><input id="e-amt" type="number" min="0" step="0.01" data-e="amt" value="${e.amt || ''}" placeholder="0.00"></div>
+    </div>
+    <div class="actions"><button class="btn primary" data-act="saveEntry">บันทึก</button><button class="btn ghost" data-act="cancelEntry">ยกเลิก</button><span class="err" id="eerr" role="alert"></span></div></section>` : ''}
+  <section class="panel">
+    <div class="tabs" role="tablist">${[['all', 'ทั้งหมด'], ['in', 'รายรับ'], ['out', 'รายจ่าย']].map(([k, v]) => `<button role="tab" aria-selected="${S.ledger === k}" data-act="ledgerTab" data-v="${k}">${v}</button>`).join('')}</div>
+    <div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>วันที่</th><th>เอกสาร</th><th>รายละเอียด</th><th>หมวด</th><th>บัญชี</th><th class="num">รับ</th><th class="num">จ่าย</th></tr></thead>
+    <tbody>${rows.map(r => `<tr ${r.docId ? `class="click" data-act="openDoc" data-v="${r.docId}"` : ''}><td>${fd(r.date)}</td><td class="mono">${r.no}</td><td>${esc(r.desc)}</td><td><span class="chip">${esc(r.cat)}</span></td><td>${r.acc === 'cash' ? 'เงินสด' : 'ธนชาต'}</td><td class="num">${r.in ? fm(r.in) : ''}</td><td class="num">${r.out ? fm(r.out) : ''}</td></tr>`).join('')}</tbody></table></div>
+  </section>`;
+}
+
+function viewCompanies() {
+  if (S.companyId) return viewCompany(comp(S.companyId));
+  return `
+  <div class="head"><div><h1>ทะเบียนบริษัท</h1><p>${companies.length} รายการในเดโม่ · ระบบจริงนำเข้าข้อมูลเดิมจาก Excel 200 กว่ารายการ</p></div>
+    <div class="actions"><button class="btn" data-act="toast" data-v="ระบบจริง: เลือกไฟล์ Excel แล้วระบบตรวจเลขผู้เสียภาษีซ้ำก่อนนำเข้า">นำเข้าจาก Excel</button><button class="btn primary" data-act="toast" data-v="เดโม่: ฟอร์มเพิ่มบริษัทจะเปิดตรงนี้">+ เพิ่มบริษัท</button></div></div>
+  <section class="panel">
+    <div style="margin-bottom:6px"><input class="search" id="csearch" type="search" placeholder="ค้นหาชื่อ หรือเลขผู้เสียภาษี" value="${esc(S.cq)}"></div>
+    <div class="tbl-wrap"><table><thead><tr><th>ชื่อบริษัท / ร้านค้า</th><th>เลขประจำตัวผู้เสียภาษี</th><th>สาขา</th><th>ผู้ติดต่อ</th><th class="num">ค้างชำระ</th></tr></thead><tbody id="clist">${companyRows()}</tbody></table></div>
+  </section>`;
+}
+function companyRows() {
+  const q = S.cq.trim().toLowerCase();
+  return companies.filter(c => !q || c.name.toLowerCase().includes(q) || c.tax.includes(q)).map(c => {
+    const owe = docs.filter(d => d.cid === c.id && d.type === 'INV' && d.status === 'unpaid').reduce((a, d) => a + net(d), 0);
+    return `<tr class="click" data-act="openCompany" data-v="${c.id}"><td><b style="font-weight:500">${esc(c.name)}</b></td><td class="mono">${c.tax}</td><td>${c.branch}</td><td>${esc(c.contacts[0][0])}<div class="muted" style="font-size:12.5px">${c.contacts[0][2]}</div></td><td class="num">${owe ? fm(owe) : '–'}</td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted">ไม่พบบริษัท</td></tr>';
+}
+function viewCompany(c) {
+  const ds = docs.filter(d => d.cid === c.id).sort((a, b) => b.date.localeCompare(a.date));
+  const owe = ds.filter(d => d.type === 'INV' && d.status === 'unpaid').reduce((a, d) => a + net(d), 0);
+  const paid = ds.filter(d => d.type === 'RC' && d.status !== 'cancelled').reduce((a, d) => a + total(d), 0);
+  return `
+  <div class="head"><div><button class="btn ghost" style="padding-left:0" data-act="backCompany">← ทะเบียนบริษัท</button><h1>${esc(c.name)}</h1><p>${c.branch} · เลขประจำตัวผู้เสียภาษี <span class="mono">${c.tax}</span></p></div>
+    <div class="actions"><button class="btn" data-act="toast" data-v="เดโม่: แก้ไขข้อมูลบริษัท">แก้ไข</button><button class="btn primary" data-act="newDocFor" data-v="${c.id}">+ ใบแจ้งหนี้</button></div></div>
+  <div class="grid g2">
+    <section class="panel"><h2 style="margin-bottom:10px">ข้อมูลบริษัท</h2><dl class="dl"><dt>ที่อยู่</dt><dd>${esc(c.addr)}</dd><dt>สาขา</dt><dd>${c.branch}</dd>
+      ${c.contacts.map((p, i) => `<dt>ผู้ติดต่อ ${i + 1}</dt><dd>${esc(p[0])} · ${esc(p[1])}<br><span class="muted">${p[2]}</span></dd>`).join('')}</dl></section>
+    <section class="panel grid" style="gap:12px"><div class="kpi"><span class="label">ค้างชำระ</span><span class="value">${fm(owe)}</span></div><div class="kpi"><span class="label">ยอดสนับสนุนปี 2569 (ก่อนหักภาษี)</span><span class="value">${fm(paid)}</span></div></section>
+  </div>
+  <section class="panel"><h2 style="margin-bottom:8px">ประวัติเอกสาร</h2><div class="tbl-wrap"><table><thead><tr><th>เลขที่</th><th>ประเภท</th><th>วันที่</th><th class="num">สุทธิ</th><th>สถานะ</th></tr></thead><tbody>
+  ${ds.map(d => `<tr class="click" data-act="openDoc" data-v="${d.id}"><td class="mono">${d.no}</td><td>${TYPES[d.type].name}</td><td>${fd(d.date)}</td><td class="num">${fm(net(d))}</td><td>${statusChip(d)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">ยังไม่มีเอกสาร</td></tr>'}
+  </tbody></table></div></section>`;
+}
+
+function viewWht() {
+  const rin = docs.filter(d => d.type === 'RC' && d.wht && d.status !== 'cancelled').sort((a, b) => b.date.localeCompare(a.date));
+  const rout = docs.filter(d => d.type === 'PV' && d.wht && d.status !== 'cancelled').sort((a, b) => b.date.localeCompare(a.date));
+  const sumIn = rin.reduce((a, d) => a + whtAmt(d), 0), pending = rin.filter(d => !d.cert).length;
+  const decOut = rout.filter(d => d.date.startsWith('2569-12'));
+  return `
+  <div class="head"><div><h1>ภาษีหัก ณ ที่จ่าย</h1><p>ติดตาม 50 ทวิ ที่สปอนเซอร์ออกให้ และภาษีที่สมาคมหักผู้รับจ้าง</p></div>
+    <div class="actions"><button class="btn" data-act="toast" data-v="ระบบจริงจะได้ไฟล์ Excel สำหรับส่งสำนักงานบัญชี">Export Excel</button></div></div>
+  <section class="panel">
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="${S.whtTab === 'in'}" data-act="whtTab" data-v="in">ภาษีที่สมาคมถูกหัก</button><button role="tab" aria-selected="${S.whtTab === 'out'}" data-act="whtTab" data-v="out">ภาษีที่สมาคมหัก (ภ.ง.ด.3/53)</button></div>
+    ${S.whtTab === 'in' ? `
+    <div class="grid g3" style="margin:14px 0">
+      <div class="kpi"><span class="label">ภาษีถูกหักปี 2569 (ในเดโม่)</span><span class="value">${fm(sumIn)}</span><span class="sub">ใช้เป็นเครดิตตอนยื่นภาษีประจำปี</span></div>
+      <div class="kpi"><span class="label">ยังไม่ได้รับ 50 ทวิ ตัวจริง</span><span class="value" style="color:${pending ? 'var(--warn)' : 'inherit'}">${pending} ใบ</span><span class="sub">ติดตามจากบริษัทก่อนปิดปี</span></div>
+      <div class="kpi"><span class="label">สถานะขอคืนภาษีปีก่อน</span><span class="value" style="font-size:18px">ยื่นขอคืนแล้ว</span><span class="sub">รอกรมสรรพากรพิจารณา</span></div>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr><th>วันที่</th><th>ใบเสร็จ</th><th>บริษัทผู้หักภาษี</th><th class="num">ยอดก่อนหัก</th><th class="num">อัตรา</th><th class="num">ภาษีถูกหัก</th><th>50 ทวิ ตัวจริง</th></tr></thead><tbody>
+    ${rin.map(d => `<tr><td>${fd(d.date)}</td><td class="mono"><button class="btn ghost" style="padding:0" data-act="openDoc" data-v="${d.id}">${d.no}</button></td><td>${esc(party(d))}</td><td class="num">${fm(total(d))}</td><td class="num">${d.wht}%</td><td class="num">${fm(whtAmt(d))}</td>
+      <td><button class="btn ${d.cert ? '' : 'primary'}" style="padding:3px 10px;font-size:13px" data-act="toggleCert" data-v="${d.id}">${d.cert ? '✓ ได้รับแล้ว' : 'ยังไม่ได้รับ · กดเมื่อได้รับ'}</button></td></tr>`).join('')}
+    </tbody></table></div>` : `
+    <div class="note" style="margin:14px 0">เดือน ธ.ค. 2569 มีภาษีที่ต้องนำส่ง ${fm(decOut.reduce((a, d) => a + whtAmt(d), 0))} บาท · ยื่นภายในวันที่ 7 ม.ค. 2570</div>
+    <div class="tbl-wrap"><table><thead><tr><th>วันที่จ่าย</th><th>ใบสำคัญจ่าย</th><th>ผู้ถูกหัก</th><th>แบบ</th><th>ประเภทเงินได้</th><th class="num">ยอดจ่าย</th><th class="num">ภาษีหัก</th><th>50 ทวิ</th></tr></thead><tbody>
+    ${rout.map(d => `<tr><td>${fd(d.date)}</td><td class="mono"><button class="btn ghost" style="padding:0" data-act="openDoc" data-v="${d.id}">${d.no}</button></td><td>${esc(party(d))}</td><td>${pnd(d)}</td><td>${ITYPE[d.itype]}</td><td class="num">${fm(total(d))}</td><td class="num">${fm(whtAmt(d))}</td>
+      <td>${d.ref ? `<button class="btn ghost" style="padding:0" data-act="openDoc" data-v="${byNo(d.ref).id}">${d.ref}</button>` : `<button class="btn primary" style="padding:3px 10px;font-size:13px" data-act="issueWTFor" data-v="${d.id}">ออก 50 ทวิ</button>`}</td></tr>`).join('')}
+    </tbody></table></div>`}
+  </section>`;
+}
+
+const REPORTS = [
+  ['income', 'รายงานรายรับ', 'รายการรับเงินตามวันที่ หมวด และบริษัท'],
+  ['expense', 'รายงานรายจ่าย', 'รายการจ่ายเงินพร้อมยอดรวมตามหมวด'],
+  ['pl', 'รายได้สูง(ต่ำ)กว่าค่าใช้จ่าย', 'สรุปรายรับลบรายจ่ายตามหมวด'],
+  ['ar', 'รายงานลูกหนี้', 'ใบแจ้งหนี้ค้างชำระ แยกอายุหนี้'],
+  ['ap', 'รายงานเจ้าหนี้', 'ค่าใช้จ่ายที่ยังไม่ได้จ่าย'],
+  ['wht', 'รายงานหัก ณ ที่จ่าย', 'ภาษีที่ถูกหัก และภาษีที่สมาคมหัก'],
+  ['month', 'สรุปยอดประจำเดือน', 'ยอดยกมา รับ จ่าย คงเหลือ ของแต่ละบัญชี'],
+  ['book', 'สมุดเงินฝากธนาคาร', 'รายการเคลื่อนไหวพร้อมยอดคงเหลือ ส่งสำนักงานบัญชี']
+];
+function viewReports() {
+  if (!S.report) return `
+    <div class="head"><div><h1>รายงาน</h1><p>เลือกช่วงวันที่ได้ทุกรายงาน และ export เป็น Excel หรือ PDF</p></div></div>
+    <div class="cards">${REPORTS.map(([k, n, d]) => `<button class="card-btn" data-act="report" data-v="${k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>`;
+  const [k, name] = REPORTS.find(r => r[0] === S.report);
+  return `
+  <div class="head"><div><button class="btn ghost" style="padding-left:0" data-act="backReport">← รายงานทั้งหมด</button><h1>${name}</h1><p>ช่วงวันที่ 1 พ.ย. 2569 – ${fd(TODAY)}</p></div>
+    <div class="actions"><button class="btn" data-act="toast" data-v="ระบบจริงจะได้ไฟล์ Excel">Export Excel</button><button class="btn" data-act="toast" data-v="ระบบจริงจะได้ไฟล์ PDF">Export PDF</button></div></div>
+  <section class="panel">${reportBody(k)}</section>`;
+}
+function reportBody(k) {
+  const L = ledger();
+  const tbl = (head, rows, foot) => `<div class="tbl-wrap"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody>${foot ? `<tfoot><tr>${foot}</tr></tfoot>` : ''}</table></div>`;
+  if (k === 'income' || k === 'expense') {
+    const key = k === 'income' ? 'in' : 'out', rows = L.filter(r => r[key]);
+    const cats = {}; rows.forEach(r => cats[r.cat] = (cats[r.cat] || 0) + r[key]);
+    return `<div class="grid g2e" style="margin-bottom:16px">${Object.entries(cats).map(([c, v]) => `<div class="kpi"><span class="label">${c}</span><span class="value" style="font-size:20px">${fm(v)}</span></div>`).join('')}</div>` +
+      tbl('<th>วันที่</th><th>เอกสาร</th><th>รายละเอียด</th><th>หมวด</th><th class="num">จำนวนเงิน</th>', rows.map(r => `<tr><td>${fd(r.date)}</td><td class="mono">${r.no}</td><td>${esc(r.desc)}</td><td>${esc(r.cat)}</td><td class="num">${fm(r[key])}</td></tr>`).join(''), `<td colspan="4">รวม</td><td class="num">${fm(rows.reduce((a, r) => a + r[key], 0))}</td>`);
+  }
+  if (k === 'pl') {
+    const inc = {}, exp = {}; L.forEach(r => { if (r.in) inc[r.cat] = (inc[r.cat] || 0) + r.in; if (r.out) exp[r.cat] = (exp[r.cat] || 0) + r.out; });
+    const ti = Object.values(inc).reduce((a, b) => a + b, 0), te = Object.values(exp).reduce((a, b) => a + b, 0);
+    const sec = (t, o) => `<tr><td colspan="2"><b>${t}</b></td></tr>` + Object.entries(o).map(([c, v]) => `<tr><td style="padding-left:28px">${c}</td><td class="num">${fm(v)}</td></tr>`).join('');
+    return `<p class="muted" style="margin-top:0">รายงานภายในแบบเงินสด สำหรับรายงานกรรมการ งบการเงินทางการจัดทำโดยสำนักงานบัญชี</p>` +
+      tbl('<th>รายการ</th><th class="num">บาท</th>', sec('รายได้', inc) + `<tr><td><b>รวมรายได้</b></td><td class="num"><b>${fm(ti)}</b></td></tr>` + sec('ค่าใช้จ่าย', exp) + `<tr><td><b>รวมค่าใช้จ่าย</b></td><td class="num"><b>${fm(te)}</b></td></tr>`,
+        `<td>รายได้สูง(ต่ำ)กว่าค่าใช้จ่าย</td><td class="num" style="color:${ti - te < 0 ? 'var(--bad)' : 'var(--green)'}">${ti - te < 0 ? `(${fm(te - ti)})` : fm(ti - te)}</td>`);
+  }
+  if (k === 'ar') {
+    const rows = docs.filter(d => d.type === 'INV' && d.status === 'unpaid').sort((a, b) => a.due.localeCompare(b.due));
+    const bucket = d => { const n = daysBetween(d.due, TODAY); return n <= 0 ? 'ยังไม่ถึงกำหนด' : n <= 30 ? 'เกิน 1–30 วัน' : n <= 60 ? 'เกิน 31–60 วัน' : 'เกิน 60 วัน'; };
+    return tbl('<th>ใบแจ้งหนี้</th><th>บริษัท</th><th>วันที่</th><th>ครบกำหนด</th><th>อายุหนี้</th><th class="num">ยอดสุทธิ</th>', rows.map(d => `<tr class="click" data-act="openDoc" data-v="${d.id}"><td class="mono">${d.no}</td><td>${esc(party(d))}</td><td>${fd(d.date)}</td><td>${fd(d.due)}</td><td>${isOverdue(d) ? `<span class="chip bad">${bucket(d)}</span>` : `<span class="chip">${bucket(d)}</span>`}</td><td class="num">${fm(net(d))}</td></tr>`).join(''), `<td colspan="5">รวมค้างชำระ</td><td class="num">${fm(rows.reduce((a, d) => a + net(d), 0))}</td>`);
+  }
+  if (k === 'ap') return tbl('<th>ผู้ขาย/ผู้ให้บริการ</th><th>รายการ</th><th>ครบกำหนดจ่าย</th><th class="num">จำนวนเงิน</th>', `<tr><td>สำนักงานบัญชี (ตัวอย่าง)</td><td>ค่าทำบัญชีและสอบบัญชี ปี 2569</td><td>${fd('2570-01-31')}</td><td class="num">${fm(15000)}</td></tr><tr><td>ห้างหุ้นส่วนจำกัด พัทลุงการพิมพ์</td><td>ค่าพิมพ์ป้ายงานประชุมต้นปี 2570 (มัดจำแล้ว 50%)</td><td>${fd('2570-01-10')}</td><td class="num">${fm(4500)}</td></tr>`, `<td colspan="3">รวม</td><td class="num">${fm(19500)}</td>`);
+  if (k === 'month') {
+    const b = balances(), rows = L.filter(r => r.date.startsWith('2569-12'));
+    const line = (acc, n) => { const inn = rows.filter(r => r.acc === acc).reduce((a, r) => a + r.in, 0), out = rows.filter(r => r.acc === acc).reduce((a, r) => a + r.out, 0); return `<tr><td>${n}</td><td class="num">${fm(b[acc] - inn + out)}</td><td class="num">${fm(inn)}</td><td class="num">${fm(out)}</td><td class="num">${fm(b[acc])}</td></tr>`; };
+    return `<p class="muted" style="margin-top:0">เดือนธันวาคม 2569 (ถึง ${fd(TODAY)})</p>` + tbl('<th>บัญชี</th><th class="num">ยอดยกมา</th><th class="num">รับ</th><th class="num">จ่าย</th><th class="num">คงเหลือ</th>', line('bank', 'ธนาคารธนชาต ออมทรัพย์') + line('cash', 'เงินสด'));
+  }
+  if (k === 'book') {
+    let bal = OPEN.bank;
+    const rows = L.filter(r => r.acc === 'bank').reverse().map(r => { bal = r2(bal + r.in - r.out); return `<tr><td>${fd(r.date)}</td><td class="mono">${r.no}</td><td>${esc(r.desc)}</td><td class="num">${r.in ? fm(r.in) : ''}</td><td class="num">${r.out ? fm(r.out) : ''}</td><td class="num">${fm(bal)}</td></tr>`; });
+    return tbl('<th>วันที่</th><th>เอกสาร</th><th>รายละเอียด</th><th class="num">ฝาก</th><th class="num">ถอน</th><th class="num">คงเหลือ</th>', `<tr><td>${fd('2569-11-01')}</td><td></td><td>ยอดยกมา</td><td></td><td></td><td class="num">${fm(OPEN.bank)}</td></tr>` + rows.join(''));
+  }
+  if (k === 'wht') { S.view = 'wht'; return viewWht(); }
+  return '';
+}
+
+function viewSettings() {
+  if (S.role !== 'admin') return `<div class="head"><div><h1>ตั้งค่า</h1></div></div><section class="panel"><p>เมนูนี้สำหรับผู้บริหารเท่านั้น</p></section>`;
+  const t = S.setTab;
+  const tabs = [['org', 'ข้อมูลสมาคม'], ['numbers', 'เลขที่เอกสาร'], ['users', 'ผู้ใช้งาน'], ['audit', 'ประวัติการแก้ไข'], ['backup', 'สำรองข้อมูล']];
+  let body = '';
+  if (t === 'org') body = `<div class="grid g2" style="align-items:start">
+    <div class="grid" style="gap:12px">
+      <div class="field"><label for="s-th">ชื่อสมาคม (ไทย)</label><input id="s-th" value="${ORG.th}"></div>
+      <div class="field"><label for="s-en">ชื่อสมาคม (อังกฤษ)</label><input id="s-en" value="${ORG.en}"></div>
+      <div class="field"><label for="s-addr">ที่อยู่</label><textarea id="s-addr" rows="2">${ORG.addr}</textarea></div>
+      <div class="grid g2e"><div class="field"><label for="s-tax">เลขประจำตัวผู้เสียภาษี</label><input id="s-tax" value="${ORG.tax}"></div><div class="field"><label for="s-tel">เบอร์โทรบนหัวกระดาษ</label><input id="s-tel" value="${ORG.phone}"></div></div>
+      <div class="grid g2e"><div class="field"><label for="s-pres">ชื่อนายกสมาคม (ใต้ช่องลายเซ็น)</label><input id="s-pres" value="" placeholder="ระบุชื่อ"></div><div class="field"><label for="s-trea">ชื่อเหรัญญิก</label><input id="s-trea" value="" placeholder="ระบุชื่อ"></div></div>
+      <div><button class="btn primary" data-act="toast" data-v="บันทึกการตั้งค่าแล้ว (เดโม่)">บันทึก</button></div>
+    </div>
+    <div class="panel" style="text-align:center;background:var(--surface-2)"><div style="display:inline-block;background:#fff;border-radius:50%;padding:6px">${LOGO_PAPER}</div><p class="muted" style="font-size:13px">โลโก้ในเดโม่เป็นภาพตัวอย่าง ระบบจริงใช้ไฟล์โลโก้ของสมาคม</p><button class="btn" data-act="toast" data-v="เดโม่: เลือกไฟล์โลโก้ PNG หรือ SVG">เปลี่ยนโลโก้</button></div></div>`;
+  if (t === 'numbers') body = `<div class="tbl-wrap"><table><thead><tr><th>เอกสาร</th><th>รูปแบบ</th><th>เลขถัดไป</th><th>เริ่มนับใหม่</th></tr></thead><tbody>
+    ${Object.keys(TYPES).map(k => `<tr><td>${TYPES[k].name}</td><td class="mono">${k}{ปี พ.ศ.}-{0000}</td><td class="mono">${k}2569-${String(counters[k]).padStart(4, '0')}</td><td>ทุกปี</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">เลขใบเสร็จในระบบเริ่มต่อจากเล่มกระดาษเดิม (เล่มที่ 16 เลขที่ 0755) ตามที่สมาคมกำหนด เพื่อไม่ให้เลขซ้ำ</p>`;
+  if (t === 'users') body = `<div class="tbl-wrap"><table><thead><tr><th>ชื่อ</th><th>บทบาท</th><th>สิทธิ์</th><th>เข้าใช้ล่าสุด</th></tr></thead><tbody>
+    <tr><td>${USERS.admin.name}</td><td><span class="chip navy">ผู้บริหาร</span></td><td>ทุกเมนู รวมตั้งค่า ผู้ใช้ และประวัติการแก้ไข</td><td>${fd(TODAY)} 08:41</td></tr>
+    <tr><td>${USERS.acc.name}</td><td><span class="chip">บัญชี</span></td><td>เอกสาร รายรับ–รายจ่าย ทะเบียนบริษัท ภาษี รายงาน</td><td>${fd(TODAY)} 09:02</td></tr></tbody></table></div>`;
+  if (t === 'audit') body = `<div class="tbl-wrap"><table><thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>การกระทำ</th><th>เอกสาร</th></tr></thead><tbody>
+    ${audit.map(a => `<tr><td>${fd(a.t.slice(0, 10))} ${a.t.slice(11)}</td><td>${USERS[a.u].name} <span class="muted">(${USERS[a.u].role})</span></td><td>${esc(a.act)}</td><td class="mono">${esc(a.target)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="muted" style="font-size:13px">ประวัติแก้ไขหรือลบไม่ได้ ลองสร้างหรือยกเลิกเอกสารในเดโม่ แล้วกลับมาดูหน้านี้</p>`;
+  if (t === 'backup') body = `<dl class="dl"><dt>สำรองอัตโนมัติ</dt><dd>ทุกวัน 02:00 น. เก็บย้อนหลัง 30 วัน นอก server</dd><dt>ครั้งล่าสุด</dt><dd>${fd(TODAY)} 02:00 น. <span class="chip good">สำเร็จ</span></dd></dl>
+    <div style="margin-top:14px"><button class="btn" data-act="toast" data-v="ระบบจริงจะดาวน์โหลดไฟล์สำรองข้อมูล">ดาวน์โหลดไฟล์สำรองข้อมูล</button></div>`;
+  return `<div class="head"><div><h1>ตั้งค่า</h1><p>ข้อมูลบนหัวกระดาษ เลขที่เอกสาร ผู้ใช้ และการสำรองข้อมูล</p></div></div>
+  <section class="panel"><div class="tabs" role="tablist" style="margin-bottom:16px">${tabs.map(([k, v]) => `<button role="tab" aria-selected="${t === k}" data-act="setTab" data-v="${k}">${v}</button>`).join('')}</div>${body}</section>`;
+}
+
+const VIEWS = { dash: viewDash, docs: viewDocs, ledger: viewLedger, companies: viewCompanies, wht: viewWht, reports: viewReports, settings: viewSettings };
+
+function render() {
+  if (S.view === 'settings' && S.role !== 'admin') S.view = 'dash';
+  $('#nav').innerHTML = NAV.filter(([k]) => k !== 'settings' || S.role === 'admin').map(([k, v]) => `<button data-act="nav" data-v="${k}" ${S.view === k ? 'aria-current="page"' : ''}>${icon(k)}${v}</button>`).join('');
+  $('#user-card').innerHTML = `<b style="font-weight:500">${USERS[S.role].name}</b><div class="muted">${USERS[S.role].role}</div>`;
+  $('#r-admin').setAttribute('aria-pressed', S.role === 'admin');
+  $('#r-acc').setAttribute('aria-pressed', S.role === 'acc');
+  $('#main').innerHTML = VIEWS[S.view]();
+}
+let toastTimer;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 3200); }
+const go = () => { render(); window.scrollTo({ top: 0 }); };
+
+function createFrom(src, type, extra) {
+  const d = { id: 'n' + Date.now(), type, no: nextNo(type), date: TODAY, cid: src.cid, party: src.party, items: src.items.map(i => ({ ...i })), wht: src.wht, status: 'issued', ref: src.no, ...extra };
+  docs.push(d); log('สร้าง', d.no); return d;
+}
+
+// ---------- actions ----------
+const ACT = {
+  nav: v => { Object.assign(S, { view: v, docId: null, form: null, companyId: null, report: null, entry: null, cancelAsk: false }); go(); },
+  role: v => { S.role = v; render(); toast(`กำลังดูในบทบาท${USERS[v].role}`); },
+  docTab: v => { S.docTab = v; S.q = ''; render(); },
+  openDoc: v => { const d = docs.find(x => x.id === v); Object.assign(S, { view: 'docs', docId: v, docTab: d.type, form: null, cancelAsk: false }); go(); },
+  backDocs: () => { S.docId = null; S.cancelAsk = false; go(); },
+  newDoc: v => {
+    const out = v === 'PV';
+    S.form = { type: v, cid: '', party: '', date: TODAY, credit: 30, items: [{ d: '', q: 1, p: 0 }], wht: out ? 0 : 3, pay: 'transfer', cat: out ? CAT_OUT[0] : CAT_IN[0], itype: 'service' };
+    Object.assign(S, { view: 'docs', docTab: v, docId: null }); go();
+  },
+  newDocFor: v => { ACT.newDoc('INV'); S.form.cid = v; render(); },
+  addLine: () => { S.form.items.push({ d: '', q: 1, p: 0 }); render(); $(`#li-d-${S.form.items.length - 1}`)?.focus(); },
+  delLine: v => { S.form.items.splice(+v, 1); render(); },
+  fpay: v => { S.form.pay = v; render(); },
+  cancelForm: () => { S.form = null; go(); },
+  saveDoc: () => {
+    const f = S.form, err = $('#ferr');
+    if (!f.cid && !f.party.trim()) { err.textContent = 'เลือกบริษัทจากทะเบียน หรือพิมพ์ชื่อผู้รับ/ผู้จ่าย'; return; }
+    const items = f.items.filter(i => i.d.trim() && +i.q > 0 && +i.p > 0);
+    if (!items.length) { err.textContent = 'กรอกรายการอย่างน้อย 1 บรรทัด พร้อมจำนวนและราคา'; return; }
+    const d = { id: 'n' + Date.now(), type: f.type, no: nextNo(f.type), date: f.date, cid: f.cid || null, party: f.cid ? '' : f.party.trim(), items: items.map(i => ({ d: i.d.trim(), q: +i.q, p: +i.p })), wht: +f.wht,
+      status: { QT: 'pending', INV: 'unpaid' }[f.type] || 'issued' };
+    if (f.type === 'INV') d.due = addDays(f.date, +f.credit);
+    if (['RC', 'RV', 'PV'].includes(f.type)) Object.assign(d, { pay: f.pay, cat: f.cat });
+    if (f.type === 'RC') d.cert = false;
+    if (f.type === 'PV') d.itype = f.itype;
+    docs.push(d); log('สร้าง', d.no);
+    S.form = null; S.docId = d.id; go(); toast(`บันทึก ${d.no} แล้ว`);
+  },
+  pay: v => {
+    const inv = docs.find(d => d.id === S.docId);
+    const rc = createFrom(inv, 'RC', { pay: v, cat: 'ค่าสนับสนุนนิทรรศการ', cert: false });
+    inv.status = 'paid'; inv.ref = rc.no;
+    S.docId = rc.id; go(); toast(`ออก ${rc.no} แล้ว · บันทึกรายรับ ${fm(net(rc))} บาท และภาษีถูกหัก ${fm(whtAmt(rc))} บาท`);
+  },
+  qtToInv: () => {
+    const qt = docs.find(d => d.id === S.docId);
+    const inv = createFrom(qt, 'INV', { status: 'unpaid', due: addDays(TODAY, 30) });
+    qt.status = 'approved'; qt.ref = inv.no;
+    S.docId = inv.id; go(); toast(`สร้าง ${inv.no} จาก ${qt.no} แล้ว`);
+  },
+  issueWT: () => ACT.issueWTFor(S.docId),
+  issueWTFor: v => {
+    const pv = docs.find(d => d.id === v);
+    const wt = createFrom(pv, 'WT', { itype: pv.itype });
+    pv.ref = wt.no; log('ออก 50 ทวิ', wt.no);
+    Object.assign(S, { view: 'docs', docTab: 'WT', docId: wt.id }); go(); toast(`ออก ${wt.no} แล้ว`);
+  },
+  askCancel: () => { S.cancelAsk = true; render(); $('#cancel-reason')?.focus(); },
+  noCancel: () => { S.cancelAsk = false; render(); },
+  confirmCancel: () => {
+    const reason = $('#cancel-reason').value.trim();
+    if (!reason) { $('#cancel-reason').focus(); $('#cancel-reason').placeholder = 'ต้องระบุเหตุผลก่อนยกเลิก'; return; }
+    const d = docs.find(x => x.id === S.docId);
+    Object.assign(d, { status: 'cancelled', cancelReason: reason, cancelBy: S.role });
+    if (d.type === 'RC' && d.ref && byNo(d.ref)?.type === 'INV') { const inv = byNo(d.ref); inv.status = 'unpaid'; inv.ref = null; }
+    log('ยกเลิก', d.no); S.cancelAsk = false; render(); toast(`ยกเลิก ${d.no} แล้ว`);
+  },
+  openCompany: v => { S.companyId = v; go(); },
+  backCompany: () => { S.companyId = null; go(); },
+  ledgerTab: v => { S.ledger = v; render(); },
+  newEntry: () => { S.entry = { kind: 'out', date: TODAY, cat: CAT_OUT[0], acc: 'bank', desc: '', amt: '' }; render(); $('#e-desc')?.focus(); },
+  ekind: v => { S.entry.kind = v; S.entry.cat = (v === 'in' ? CAT_IN : CAT_OUT)[0]; render(); },
+  cancelEntry: () => { S.entry = null; render(); },
+  saveEntry: () => {
+    const e = S.entry;
+    if (!e.desc.trim() || !(+e.amt > 0)) { $('#eerr').textContent = 'กรอกรายละเอียดและจำนวนเงิน'; return; }
+    manual.push({ id: 'm' + Date.now(), date: e.date, desc: e.desc.trim(), cat: e.cat, acc: e.acc, in: e.kind === 'in' ? +e.amt : 0, out: e.kind === 'out' ? +e.amt : 0 });
+    log('บันทึกรายการ', e.desc.trim()); S.entry = null; render(); toast('บันทึกรายการแล้ว');
+  },
+  whtTab: v => { S.whtTab = v; render(); },
+  toggleCert: v => { const d = docs.find(x => x.id === v); d.cert = !d.cert; render(); toast(d.cert ? `บันทึกว่าได้รับ 50 ทวิ ของ ${d.no} แล้ว` : 'เปลี่ยนเป็นยังไม่ได้รับ'); },
+  report: v => { if (v === 'wht') return ACT.nav('wht'); Object.assign(S, { view: 'reports', report: v }); go(); },
+  backReport: () => { S.report = null; go(); },
+  setTab: v => { S.setTab = v; render(); },
+  toast: v => toast(v)
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  e.preventDefault();
+  ACT[el.dataset.act]?.(el.dataset.v, el);
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'dsearch') { S.q = el.value; $('#dlist').innerHTML = docRows(); return; }
+  if (el.id === 'csearch') { S.cq = el.value; $('#clist').innerHTML = companyRows(); return; }
+  if (el.dataset.e && S.entry) { S.entry[el.dataset.e] = el.dataset.e === 'date' ? parseSlash(el.value, S.entry.date) : el.value; return; }
+  if (!S.form) return;
+  if (el.dataset.f) S.form[el.dataset.f] = el.dataset.f === 'date' ? parseSlash(el.value, S.form.date) : el.value;
+  if (el.dataset.li) { const it = S.form.items[+el.dataset.li]; it[el.dataset.lk] = el.value; $(`#la-${el.dataset.li}`).textContent = fm((+it.q || 0) * (+it.p || 0)); }
+  $('#ftot').innerHTML = formTotals();
+  $('#ferr').textContent = '';
+});
+document.addEventListener('change', e => { if (e.target.matches('select')) e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+
+render();
+</script>
+
+</body>
+</html>
